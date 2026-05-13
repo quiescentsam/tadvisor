@@ -1,0 +1,40 @@
+schema_version: 1
+portfolio_name: Aggressive Growth
+portfolio_id: aggressive_growth
+list_of_assets:
+  - NVDA
+  - AMD
+  - MSFT
+  - META
+  - IBM
+  - GOOGL
+  - PLTR
+initial_capital: 1000
+position_sizing_strategy:
+  type: volatility_based
+  target_vol: 0.22
+  lookback_bars: 20
+risk_tolerance: high
+max_drawdown_threshold: 0.2
+stop_loss_rules:
+  - kind: trailing_percent
+    value: 0.1
+take_profit_rules:
+  - kind: fixed_percent
+    value: 0.25
+trade_frequency: hourly
+rebalancing_frequency: hourly
+sector_constraints:
+  max_sector_weight:
+    Technology: 0.95
+  banned_sectors: []
+max_positions_allowed: 6
+leverage:
+  enabled: true
+  ratio: 1.25
+advanced:
+  transaction_costs:
+    commission_bps: 2.5
+    slippage_bps: 4.0
+  market_regime: bull
+  short_selling_allowed: false

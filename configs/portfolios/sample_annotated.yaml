@@ -1,0 +1,196 @@
+# =============================================================================
+# SAMPLE PORTFOLIO — every top-level and nested field explained
+# =============================================================================
+# This file is valid YAML and loads with portfolio.loader.load_portfolio_config.
+# Lines starting with # are comments only (ignored by the loader).
+# Schema: schemas/portfolio_config.PortfolioConfigRoot (Pydantic, extra=forbid).
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# schema_version
+# -----------------------------------------------------------------------------
+# Document format version. Must be exactly 1 for the current code; bump only
+# when you introduce a breaking PortfolioConfigRoot change and migration path.
+schema_version: 1
+
+# -----------------------------------------------------------------------------
+# portfolio_id (optional)
+# -----------------------------------------------------------------------------
+# Stable machine id for this portfolio (registry keys, memory tags, CLI --id).
+# If omitted, it defaults to a slug derived from portfolio_name (lowercase,
+# non-alphanumerics → underscores).
+portfolio_id: sample_annotated_demo
+
+# -----------------------------------------------------------------------------
+# portfolio_name
+# -----------------------------------------------------------------------------
+# Human-readable name (1–256 chars). Shown in status JSON and logs.
+portfolio_name: Sample Annotated Demo Portfolio
+
+# -----------------------------------------------------------------------------
+# list_of_assets
+# -----------------------------------------------------------------------------
+# Universe of tickers. Order matters for the single-pass simulator: each symbol
+# is processed in sequence (mark → agents → optional trade). Use realistic
+# symbols for tools that expect valid tickers in live mode.
+list_of_assets:
+  - AAPL
+  - MSFT
+  - JPM
+
+# -----------------------------------------------------------------------------
+# initial_capital
+# -----------------------------------------------------------------------------
+# Starting cash for the ledger (must be > 0). Equity starts as cash until
+# positions are opened.
+initial_capital: 750000
+
+# -----------------------------------------------------------------------------
+# position_sizing_strategy (discriminated union — exactly one "type")
+# -----------------------------------------------------------------------------
+# How aggressively to size new buys vs equity. The orchestrator receives
+# max_position_fraction derived from this (see mapper / schema helpers).
+#
+# Option A — fixed_percentage: cap new exposure at `fraction` of equity (0–1].
+# Option B — volatility_based: target_vol (0–2] and lookback_bars [1–500];
+#   mapped coarsely to max_position_fraction until a full vol engine exists.
+# Option C — equal_weight: spread notionally 1/N across names (N = len(list)).
+#
+position_sizing_strategy:
+  type: fixed_percentage
+  # fraction: Max fraction of equity used as sizing hint for new long exposure (0,1].
+  fraction: 0.12
+
+# Example alternatives (use one block only — uncomment one strategy):
+# position_sizing_strategy:
+#   type: volatility_based
+#   target_vol: 0.18        # annualized vol target proxy (0–2]
+#   lookback_bars: 20      # bars for vol estimate when wired to data
+# position_sizing_strategy:
+#   type: equal_weight       # no extra keys
+
+# -----------------------------------------------------------------------------
+# risk_tolerance
+# -----------------------------------------------------------------------------
+# Either a word: low | medium | high (maps to internal risk_budget_fraction
+# for agents), OR a float in [0, 1] used directly as risk_budget_fraction.
+risk_tolerance: medium
+
+# -----------------------------------------------------------------------------
+# max_drawdown_threshold
+# -----------------------------------------------------------------------------
+# Policy drawdown limit in (0, 1] as a fraction of peak equity (e.g. 0.15 =
+# 15%). Used for configuration and future guardrails; agents use their own
+# mock drawdown unless you wire this through tools.
+max_drawdown_threshold: 0.15
+
+# -----------------------------------------------------------------------------
+# stop_loss_rules (list; each item has discriminator "kind")
+# -----------------------------------------------------------------------------
+# Declarative stop rules for documentation and future execution. Kinds:
+#   - trailing_percent: value in (0,1) = trail distance from peak price
+#   - fixed_percent: value in (0,1) = stop below entry (long)
+#   - atr_multiple: multiple > 0, atr_period [1–200]
+stop_loss_rules:
+  - kind: fixed_percent
+    value: 0.07
+  - kind: trailing_percent
+    value: 0.05
+
+# -----------------------------------------------------------------------------
+# take_profit_rules (list; each item kind: fixed_percent)
+# -----------------------------------------------------------------------------
+# Take-profit as fraction gain; value must be in (0, 10) per schema.
+take_profit_rules:
+  - kind: fixed_percent
+    value: 0.18
+
+# -----------------------------------------------------------------------------
+# trade_frequency
+# -----------------------------------------------------------------------------
+# How often the strategy intends to evaluate trades: intraday | daily |
+# weekly | event_driven. Used for tagging and scheduling design; simulator
+# still runs one pass per asset unless you extend it with a time loop.
+trade_frequency: daily
+
+# -----------------------------------------------------------------------------
+# rebalancing_frequency
+# -----------------------------------------------------------------------------
+# How often to rebalance weights: none | daily | weekly | monthly | on_signal.
+# Enforced in full backtests when you implement a calendar; single-pass sim
+# does not rebalance across dates yet.
+rebalancing_frequency: monthly
+
+# -----------------------------------------------------------------------------
+# sector_constraints
+# -----------------------------------------------------------------------------
+# max_sector_weight: sector name → cap in [0, 1] as fraction of portfolio.
+# banned_sectors: list of sector names to exclude from new risk (policy hook).
+sector_constraints:
+  max_sector_weight:
+    Technology: 0.45
+    Financials: 0.35
+  banned_sectors:
+    - Tobacco
+
+# -----------------------------------------------------------------------------
+# max_positions_allowed
+# -----------------------------------------------------------------------------
+# Maximum number of simultaneous positions (1–500). Policy cap for future
+# portfolio construction; can exceed len(list_of_assets) if you rotate names.
+max_positions_allowed: 12
+
+# -----------------------------------------------------------------------------
+# leverage
+# -----------------------------------------------------------------------------
+# enabled: if false, ratio is forced to 1.0 (no extra buying power).
+# ratio: >= 1.0 when enabled; multiplies effective cash for BUY sizing in the
+# educational ledger (not broker margin math).
+leverage:
+  enabled: false
+  ratio: 1.0
+
+# -----------------------------------------------------------------------------
+# advanced (optional block — all keys below have defaults if omitted)
+# -----------------------------------------------------------------------------
+advanced:
+  # transaction_costs: fee model in basis points (1 bps = 0.01%) on notional.
+  transaction_costs:
+    commission_bps: 2.0
+    slippage_bps: 2.5
+
+  # market_regime: bull | bear | sideways | null — scenario / test tag until
+  # wired into agents or simulators.
+  market_regime: sideways
+
+  # volatility_assumptions: optional annualized vol override; stochastic_vol
+  # reserved for richer sim paths.
+  volatility_assumptions:
+    annualized_override: null
+    stochastic_vol: false
+
+  # liquidity_constraints: participation cap [0,1]; min ADV filter in USD.
+  liquidity_constraints:
+    max_participation_rate: 0.15
+    min_avg_daily_volume_usd: 5000000
+
+  # short_selling_allowed: if false, ledger will not open naked shorts.
+  short_selling_allowed: false
+
+  # hedging_strategies: list of strategy labels (policy / future hooks).
+  hedging_strategies:
+    - index_put_overlay
+
+  # macro_signals: free-form labels for macro inputs you may feed to research.
+  macro_signals:
+    - yield_curve_steepness
+
+  # custom_signals: buckets for technical / sentiment / external model names.
+  custom_signals:
+    technical_indicators:
+      - rsi_14
+      - macd_weekly
+    sentiment:
+      - news_ner_bullish
+    external_models:
+      - macro_nowcast_v2

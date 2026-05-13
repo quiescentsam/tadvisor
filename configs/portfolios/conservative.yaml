@@ -1,0 +1,39 @@
+schema_version: 1
+portfolio_name: Conservative Balanced
+portfolio_id: conservative_balanced
+list_of_assets:
+  - NVDA
+  - AMD
+  - MSFT
+  - META
+  - IBM
+  - GOOGL
+  - PLTR
+initial_capital: 1000
+position_sizing_strategy:
+  type: fixed_percentage
+  fraction: 0.1
+risk_tolerance: low
+max_drawdown_threshold: 0.08
+stop_loss_rules:
+  - kind: fixed_percent
+    value: 0.05
+take_profit_rules:
+  - kind: fixed_percent
+    value: 0.12
+trade_frequency: hourly
+rebalancing_frequency: daily
+sector_constraints:
+  max_sector_weight:
+    Technology: 0.4
+  banned_sectors: []
+max_positions_allowed: 10
+leverage:
+  enabled: false
+  ratio: 1.0
+advanced:
+  transaction_costs:
+    commission_bps: 1.0
+    slippage_bps: 1.0
+  market_regime: sideways
+  short_selling_allowed: false

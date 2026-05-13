@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+configs/llm/ollama.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# CSV ledger snapshots under LEDGER_DIR (default: project ledger/)
+ledger/**/*.csv
+ledger/**/*.tmp
+
+# IDEs
+.cursor/
+.vscode/
+.idea/

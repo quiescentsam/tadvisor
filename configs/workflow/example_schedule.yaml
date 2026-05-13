@@ -1,0 +1,18 @@
+# Operational manifest: load each portfolio YAML and register before starting the scheduler.
+# (Loader script can be added; this file documents the intended layout.)
+
+scheduler:
+  default_interval_seconds: 3600
+  # APScheduler coalesces missed runs when the process was down (see TradingSchedulerService).
+
+portfolios:
+  - path: configs/portfolios/conservative.yaml
+    notes: "Balanced; optional execution_schedule inside YAML overrides dry_run / interval for idempotency."
+  - path: configs/portfolios/aggressive.yaml
+
+# Example per-portfolio block (also valid inside a portfolio YAML as `execution_schedule`):
+# execution_schedule:
+#   interval_seconds: 1800
+#   dry_run: true
+#   jitter_seconds: 15
+#   enabled: true
