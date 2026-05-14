@@ -28,4 +28,4 @@ def ledger_persist_off(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def sample_portfolio_yaml() -> Path:
-    return _ROOT / "configs" / "portfolios" / "conservative.yaml"
+    return _ROOT / "portfolio" / "portfolios" / "conservative.yaml"

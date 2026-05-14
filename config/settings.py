@@ -11,8 +11,8 @@ LLMProvider = Literal["openai", "ollama"]
 
 
 def _default_ledger_dir() -> Path:
-    """Project-root `ledger/` directory (CSV state per portfolio)."""
-    return Path(__file__).resolve().parents[1] / "ledger"
+    """CSV ledger snapshots under ``portfolio/ledger_data/`` (one subdir per portfolio_id)."""
+    return Path(__file__).resolve().parents[1] / "portfolio" / "ledger_data"
 
 
 class Settings(BaseSettings):

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from portfolio.ledger import PortfolioLedger
-from schemas.portfolio_config import PortfolioConfigRoot
+from portfolio.book import PortfolioLedger
+from schemas.portfolio.config import PortfolioConfigRoot
 
 
 def _cfg() -> PortfolioConfigRoot:

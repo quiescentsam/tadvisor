@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from schemas.portfolio_config import PortfolioConfigRoot
+from schemas.portfolio.config import PortfolioConfigRoot
 
 
 def load_portfolio_config(path: str | Path) -> PortfolioConfigRoot:

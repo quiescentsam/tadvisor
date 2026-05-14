@@ -16,10 +16,11 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["agents*", "config*", "memory*", "orchestrator*", "schemas*", "tools*", "portfolio*", "cli*", "workflow*", "ledger*"]
+include = ["agents*", "api*", "config*", "schemas*", "tools*", "portfolio*", "cli*"]
 
 [project.scripts]
-tadvisor-portfolio = "cli.app:main"
+tadvisor = "cli.main:main"
+tadvisor-portfolio = "cli.main:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

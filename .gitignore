@@ -2,7 +2,7 @@
 __pycache__/
 *.py[cod]
 .env
-configs/llm/ollama.env
+config/llm/ollama.env
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -10,9 +10,9 @@ dist/
 build/
 *.egg-info/
 
-# CSV ledger snapshots under LEDGER_DIR (default: project ledger/)
-ledger/**/*.csv
-ledger/**/*.tmp
+# CSV ledger snapshots under LEDGER_DIR (default: portfolio/ledger_data/)
+portfolio/ledger_data/**/*.csv
+portfolio/ledger_data/**/*.tmp
 
 # IDEs
 .cursor/

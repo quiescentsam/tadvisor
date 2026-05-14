@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import yaml
 
-from ledger.csv_store import load_ledger, save_ledger
-from portfolio.ledger import PortfolioLedger
+from portfolio.book import PortfolioLedger
+from portfolio.ledger import load_ledger, save_ledger
 from portfolio.loader import load_portfolio_config
 from portfolio.registry import PortfolioRuntimeRegistry
 
@@ -55,7 +55,7 @@ def test_save_load_roundtrip(tmp_path) -> None:
 
 
 def test_positions_history_append(tmp_path) -> None:
-    from ledger.csv_store import append_positions_history
+    from portfolio.ledger import append_positions_history
 
     cfg = _tiny_config(tmp_path, pid="hist_pf")
     ledger = PortfolioLedger.from_config(cfg)

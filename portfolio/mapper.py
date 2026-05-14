@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from schemas.agent_outputs import PortfolioState
-from schemas.portfolio_config import PortfolioConfigRoot
+from schemas.agent.outputs import PortfolioState
+from schemas.portfolio.config import PortfolioConfigRoot
 
-from portfolio.ledger import PortfolioLedger
+from portfolio.book import PortfolioLedger
 
 
 def config_to_portfolio_state(

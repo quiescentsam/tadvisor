@@ -1,4 +1,4 @@
-"""Ollama-only settings loaded from `configs/llm/ollama.env` (and process env)."""
+"""Ollama-only settings loaded from `config/llm/ollama.env` (and process env)."""
 
 from functools import lru_cache
 from pathlib import Path
@@ -7,7 +7,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-OLLAMA_ENV_FILE = _REPO_ROOT / "configs" / "llm" / "ollama.env"
+OLLAMA_ENV_FILE = _REPO_ROOT / "config" / "llm" / "ollama.env"
 
 
 class OllamaSettings(BaseSettings):

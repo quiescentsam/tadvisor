@@ -17,7 +17,7 @@ tadvisor-portfolio pytest
 | File | Purpose |
 |------|---------|
 | `conftest.py` | Sets `MOCK_LLM=true`, shared fixtures |
-| `test_smoke.py` | Legacy unittest smoke on orchestrator |
+| `test_smoke.py` | Legacy unittest smoke on `agents.decide` |
 | `test_portfolio_config.py` | YAML load + Pydantic `extra=forbid` |
 | `test_ledger.py` | Ledger BUY/SELL without LLM |
 | `test_simulator.py` | Full single-pass sim + memory snapshot |

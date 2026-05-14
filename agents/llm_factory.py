@@ -34,7 +34,7 @@ def build_chat_model() -> BaseChatModel:
 
         ollama = get_ollama_settings()
         logger.info(
-            "Using Ollama at %s model=%s (from configs/llm/ollama.env or env)",
+            "Using Ollama at %s model=%s (from config/llm/ollama.env or env)",
             ollama.ollama_base_url,
             ollama.ollama_model,
         )

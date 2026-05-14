@@ -23,7 +23,7 @@ pip install -e .
 cp .env.example .env
 ```
 
-This installs the **`tadvisor-portfolio`** CLI (see `pyproject.toml` `[project.scripts]`).
+This installs the **`tadvisor`** and **`tadvisor-portfolio`** CLIs (same `cli.main:main`; see `pyproject.toml` `[project.scripts]`).
 
 ---
 
@@ -40,10 +40,10 @@ Keep **`MOCK_LLM=true`** until you are ready to pay for tokens and handle failur
 
 ## 4. One-shot trading decision
 
-### 4.1 CLI (`main.py`)
+### 4.1 CLI (`decide` subcommand)
 
 ```bash
-MOCK_LLM=true python main.py --symbol AAPL --equity 1000000
+MOCK_LLM=true tadvisor decide --symbol AAPL --equity 1000000
 ```
 
 Prints a JSON `FinalTradingDecision` (`BUY` / `SELL` / `HOLD`, confidence, summaries).
@@ -77,9 +77,9 @@ Health check: `GET http://127.0.0.1:8000/health`.
 
 ## 5. Portfolio YAML workflow
 
-Portfolios are **one YAML file per strategy**, validated by Pydantic (`schemas/portfolio_config.py`). Examples live under `configs/portfolios/`.
+Portfolios are **one YAML file per strategy**, validated by Pydantic (`schemas/portfolio/config.py`). Examples live under `portfolio/portfolios/`.
 
-**Field reference, schema notes, and a fully commented sample:** [configs/portfolios/README.md](../configs/portfolios/README.md), [sample_annotated.yaml](../configs/portfolios/sample_annotated.yaml).
+**Field reference, schema notes, and a fully commented sample:** [portfolio/portfolios/README.md](../portfolio/portfolios/README.md), [sample_annotated.yaml](../portfolio/portfolios/sample_annotated.yaml).
 
 ### 5.1 CLI (`tadvisor-portfolio`)
 
@@ -88,7 +88,7 @@ Use paths relative to your current working directory (or absolute paths).
 **Load** (validate + register in the in-process registry; prints `portfolio_id`):
 
 ```bash
-MOCK_LLM=true tadvisor-portfolio load --file configs/portfolios/conservative.yaml
+MOCK_LLM=true tadvisor-portfolio load --file portfolio/portfolios/conservative.yaml
 ```
 
 **Simulate** (single pass over `list_of_assets`; optional explicit prices):
@@ -119,7 +119,7 @@ MOCK_LLM=true tadvisor-portfolio compare \
 **Parallel YAML runs** (does not use the registry; spins one sim per file):
 
 ```bash
-MOCK_LLM=true tadvisor-portfolio run-parallel --glob 'configs/portfolios/*.yaml'
+MOCK_LLM=true tadvisor-portfolio run-parallel --glob 'portfolio/portfolios/*.yaml'
 ```
 
 More CLI detail: [cli/README.md](../cli/README.md).
@@ -148,7 +148,7 @@ Example load + simulate:
 ```bash
 curl -s -X POST http://127.0.0.1:8000/portfolios/load \
   -H "Content-Type: application/json" \
-  -d "{\"yaml_path\": \"$(pwd)/configs/portfolios/conservative.yaml\"}"
+  -d "{\"yaml_path\": \"$(pwd)/portfolio/portfolios/conservative.yaml\"}"
 
 curl -s -X POST http://127.0.0.1:8000/portfolios/conservative_balanced/simulate \
   -H "Content-Type: application/json" \
@@ -162,8 +162,8 @@ curl -s -X POST http://127.0.0.1:8000/portfolios/conservative_balanced/simulate 
 Legacy multi-symbol loop (optional YAML for symbols + ledger-backed `PortfolioState`):
 
 ```bash
-MOCK_LLM=true python orchestrator/backtest.py --symbols AAPL,MSFT,NVDA
-MOCK_LLM=true python orchestrator/backtest.py --portfolio-yaml configs/portfolios/conservative.yaml
+MOCK_LLM=true python -m portfolio.backtest --symbols AAPL,MSFT,NVDA
+MOCK_LLM=true python -m portfolio.backtest --portfolio-yaml portfolio/portfolios/conservative.yaml
 ```
 
 Full agent + fill loop for tests and metrics: use **`tadvisor-portfolio simulate`** or `portfolio.simulator.run_single_pass_simulation` in code.
@@ -184,7 +184,7 @@ Details: [tests/README.md](../tests/README.md).
 
 ## 9. Optional Redis memory
 
-If `REDIS_URL` is set in `.env`, the default memory factory may use Redis (see `memory/store.py`). Portfolio registry paths use a **dedicated `InMemoryStore` per portfolio** regardless, so portfolio-scoped traces stay in-process unless you extend the design.
+If `REDIS_URL` is set in `.env`, the default memory factory may use Redis (see `agents/memory/store.py`). Portfolio registry paths use a **dedicated `InMemoryStore` per portfolio** regardless, so portfolio-scoped traces stay in-process unless you extend the design.
 
 ---
 
@@ -199,7 +199,7 @@ Educational scaffold with synthetic / mock data. Not investment advice; not prod
 | Topic | Document |
 |--------|----------|
 | Repo overview | [README.md](../README.md) |
-| YAML fields | [configs/portfolios/README.md](../configs/portfolios/README.md) |
+| YAML fields | [portfolio/portfolios/README.md](../portfolio/portfolios/README.md) |
 | Portfolio package | [portfolio/README.md](../portfolio/README.md) |
 | CLI reference | [cli/README.md](../cli/README.md) |
 | Tests | [tests/README.md](../tests/README.md) |

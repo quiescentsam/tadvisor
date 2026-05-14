@@ -8,8 +8,8 @@ import pytest
 
 os.environ.setdefault("MOCK_LLM", "true")
 
-from memory.store import InMemoryStore
-from orchestrator.trading_orchestrator import TradingOrchestrator
+from agents.memory.store import InMemoryStore
+from agents.trading_orchestrator import TradingOrchestrator
 from portfolio.loader import load_portfolio_config
 from portfolio.metrics import max_drawdown
 from portfolio.simulator import run_single_pass_simulation

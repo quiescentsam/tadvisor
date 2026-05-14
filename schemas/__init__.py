@@ -1,15 +1,17 @@
-"""Pydantic schemas for agent I/O and orchestration."""
+"""Pydantic models: agents, portfolio policy/status, and workflow runtime."""
 
-from schemas.agent_outputs import (
+from schemas.agent import (
     FinalTradingDecision,
     MarketResearchOutput,
     PortfolioState,
     RiskAssessmentOutput,
 )
+from schemas.portfolio import PortfolioConfigRoot
 
 __all__ = [
     "FinalTradingDecision",
     "MarketResearchOutput",
     "PortfolioState",
     "RiskAssessmentOutput",
+    "PortfolioConfigRoot",
 ]

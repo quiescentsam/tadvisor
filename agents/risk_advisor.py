@@ -11,7 +11,7 @@ from langchain_core.runnables import Runnable, RunnableLambda
 
 from agents.llm_factory import ainvoke_with_retry, invoke_with_retry, structured_runnable
 from config.settings import get_settings
-from schemas.agent_outputs import (
+from schemas.agent.outputs import (
     MarketResearchOutput,
     PortfolioState,
     RiskAssessmentOutput,

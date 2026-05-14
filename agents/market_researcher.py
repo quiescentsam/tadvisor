@@ -11,7 +11,7 @@ from langchain_core.runnables import Runnable, RunnableLambda
 
 from agents.llm_factory import ainvoke_with_retry, invoke_with_retry, structured_runnable
 from config.settings import get_settings
-from schemas.agent_outputs import MarketResearchOutput, OHLCVBar, PortfolioState
+from schemas.agent.outputs import MarketResearchOutput, OHLCVBar, PortfolioState
 from tools.market_data import market_data_tool
 from tools.news_sentiment import news_sentiment_tool
 

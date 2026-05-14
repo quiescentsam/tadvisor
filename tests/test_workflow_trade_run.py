@@ -1,4 +1,4 @@
-"""Tests for workflow trade_run, idempotency, status APIs, and parallel runs."""
+"""Tests for portfolio.workflow trade_run, idempotency, status APIs, and parallel runs."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ from pathlib import Path
 import yaml
 
 from portfolio.loader import load_portfolio_config
-from workflow.market_data import MockMarketDataProvider
-from workflow.registry import TradingWorkflowRegistry
-from workflow.status import get_last_run_summary, get_portfolio_status, get_trade_history
-from workflow.trade_run import (
+from portfolio.workflow.market_data import MockMarketDataProvider
+from portfolio.workflow.registry import TradingWorkflowRegistry
+from portfolio.workflow.status import get_last_run_summary, get_portfolio_status, get_trade_history
+from portfolio.workflow.trade_run import (
     TradeRunSettings,
     compute_scheduled_run_window_id,
     run_all_portfolios_parallel,

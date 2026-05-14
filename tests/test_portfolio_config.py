@@ -9,12 +9,12 @@ import yaml
 from pydantic import ValidationError
 
 from portfolio.loader import load_portfolio_config
-from schemas.portfolio_config import PortfolioConfigRoot
+from schemas.portfolio.config import PortfolioConfigRoot
 
 
 def test_load_sample_annotated() -> None:
     root = Path(__file__).resolve().parents[1]
-    cfg = load_portfolio_config(root / "configs" / "portfolios" / "sample_annotated.yaml")
+    cfg = load_portfolio_config(root / "portfolio" / "portfolios" / "sample_annotated.yaml")
     assert cfg.resolved_portfolio_id() == "sample_annotated_demo"
     assert cfg.position_sizing_strategy.type == "fixed_percentage"
 

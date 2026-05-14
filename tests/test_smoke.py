@@ -1,4 +1,4 @@
-"""Smoke tests for orchestrator (mock LLM, no network)."""
+"""Smoke tests for ``decide`` / agent pipeline (mock LLM, no network)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import unittest
 
 os.environ.setdefault("MOCK_LLM", "true")
 
-from orchestrator.trading_orchestrator import TradingOrchestrator
-from schemas.agent_outputs import FinalTradingDecision, PortfolioState
+from agents.decide import decide
+from schemas.agent.outputs import FinalTradingDecision, PortfolioState
 
 
 class TestOrchestrator(unittest.TestCase):
@@ -21,8 +21,7 @@ class TestOrchestrator(unittest.TestCase):
             max_position_fraction=0.15,
             risk_budget_fraction=0.04,
         )
-        orch = TradingOrchestrator()
-        out = orch.run(pf)
+        out = decide(pf)
         self.assertIsInstance(out, FinalTradingDecision)
         self.assertIn(out.decision, ("BUY", "SELL", "HOLD"))
         self.assertGreaterEqual(out.confidence, 0.0)
