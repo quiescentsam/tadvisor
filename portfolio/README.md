@@ -2,6 +2,8 @@
 
 Runtime pieces for **YAML-validated portfolio policies**, **ledger / status**, **single-pass simulation**, and a **simple sequential backtest** (`portfolio/backtest.py`), using the multi-agent stack in `agents/`.
 
+Financial terms: [docs/glossary.md](../docs/glossary.md).
+
 ## Layout
 
 | Path | Role |
@@ -26,7 +28,7 @@ Runtime pieces for **YAML-validated portfolio policies**, **ledger / status**, *
 
 ## Ledger semantics
 
-The ledger is **educational**: BUY sizes from equity × sizing fraction (capped by cash × leverage), fills at price ± slippage bps, and subtracts commission+slippage fees on notional. SELL flattens long exposure when `short_selling_allowed` is false.
+The ledger is **educational**: BUY sizes from [equity](../docs/glossary.md#equity) × sizing fraction (capped by cash × leverage), fills at price ± slippage bps, and subtracts commission+slippage fees on notional. SELL flattens long exposure when `short_selling_allowed` is false.
 
 ## Parallel runs
 

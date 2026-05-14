@@ -18,6 +18,8 @@ bun dev
 
 ## Ledger CSV paths
 
+Repo glossary (PnL, equity, etc.): [docs/glossary.md](../../docs/glossary.md).
+
 From the repo root, Python defaults to `portfolio/ledger_data/`. The Next app defaults to the same folder when you run it from `portfolio/ledger-ui` (see `src/lib/ledgerPaths.ts`). Set `LEDGER_DIR` to override either.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

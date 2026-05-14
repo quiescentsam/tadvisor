@@ -2,11 +2,13 @@
 
 Installed via `pip install -e .` as **`tadvisor`** and **`tadvisor-portfolio`** (same module: `cli.main:main`).
 
+Financial terms: [docs/glossary.md](../docs/glossary.md) (e.g. [`--equity`](../docs/glossary.md#equity)).
+
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `decide [--symbol SYM] [--equity …] [--cash …] [--qty …]` | One-shot agent pipeline → `FinalTradingDecision` JSON (calls `agents.decide.decide`) |
+| `decide [--symbol SYM] [--equity …] [--cash …] [--qty …]` | One-shot agent pipeline → `FinalTradingDecision` JSON (calls `agents.decide.decide`); `--equity` is [account equity](../docs/glossary.md#equity) |
 | `load --file PATH` | Validate YAML, register in `default_registry`, print `portfolio_id` |
 | `simulate --id ID [--prices AAPL:190,...] [--reset]` | Single-pass simulation + metrics JSON |
 | `status --id ID [--prices ...]` | Full `PortfolioStatus` JSON |

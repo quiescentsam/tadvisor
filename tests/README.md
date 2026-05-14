@@ -1,5 +1,7 @@
 # Tests
 
+Financial vocabulary: [docs/glossary.md](../docs/glossary.md).
+
 ## Running
 
 ```bash

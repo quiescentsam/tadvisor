@@ -1,6 +1,6 @@
 # TAdvisor User Guide
 
-This guide walks through **install → single decision → portfolio YAML → API → tests**. For architecture and repo layout, see the root [README.md](../README.md).
+This guide walks through **install → single decision → portfolio YAML → API → tests**. For architecture and repo layout, see the root [README.md](../README.md). Financial terms: [glossary.md](glossary.md) ([equity](glossary.md#equity)).
 
 ---
 
@@ -46,7 +46,7 @@ Keep **`MOCK_LLM=true`** until you are ready to pay for tokens and handle failur
 MOCK_LLM=true tadvisor decide --symbol AAPL --equity 1000000
 ```
 
-Prints a JSON `FinalTradingDecision` (`BUY` / `SELL` / `HOLD`, confidence, summaries).
+`--equity` sets [account equity](glossary.md#equity) on the request. Prints a JSON `FinalTradingDecision` (`BUY` / `SELL` / `HOLD`, confidence, summaries).
 
 ### 4.2 HTTP API (`/decide`)
 
@@ -70,6 +70,8 @@ curl -s -X POST http://127.0.0.1:8000/decide \
     "risk_budget_fraction": 0.05
   }'
 ```
+
+`equity` in the JSON body is [account equity](glossary.md#equity), same meaning as `--equity` on the CLI.
 
 Health check: `GET http://127.0.0.1:8000/health`.
 

@@ -2,6 +2,8 @@
 
 Each file defines **one** portfolio policy document validated by `schemas.portfolio.config.PortfolioConfigRoot` at load time (`portfolio.loader.load_portfolio_config`).
 
+Terms: [Glossary](../../docs/glossary.md) (e.g. how [equity](../../docs/glossary.md#equity) relates to `initial_capital` and mark-to-market over time).
+
 ## Core fields
 
 | Field | Description |

@@ -12,6 +12,7 @@ Inter-agent payloads are **Pydantic models** serialized to JSON inside prompts w
 
 | Guide | Description |
 | --- | --- |
+| [docs/glossary.md](docs/glossary.md) | Financial terms used in this repo (e.g. [equity](docs/glossary.md#equity)). |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Install, CLI, FastAPI, portfolios, and tests (primary walkthrough). |
 | [cli/README.md](cli/README.md) | `tadvisor` / `tadvisor-portfolio` commands and workflows. |
 | `api/` | FastAPI app (`uvicorn api:app`). |
@@ -73,6 +74,7 @@ tadvisor/
 │   ├── settings.py
 │   └── llm/                    # Ollama env (copy ollama.env.example → ollama.env)
 ├── docs/
+│   ├── glossary.md
 │   └── USER_GUIDE.md
 ├── schemas/
 │   ├── agent/                  # agent I/O (`outputs.py`: PortfolioState, traces, decisions)
@@ -101,6 +103,15 @@ pip install -e .
 cp .env.example .env
 ```
 
+**Using uv:** `uv sync` installs from **`pyproject.toml`** and **`uv.lock`** only. It does **not** read `requirements.txt`. Runtime dependencies are declared in `pyproject.toml`; `requirements.txt` is a convenience mirror for plain `pip` workflows. After dependency changes, refresh the lock and install:
+
+```bash
+uv lock
+uv sync --extra dev
+```
+
+`--extra dev` adds `pytest` (see `[project.optional-dependencies]` in `pyproject.toml`).
+
 - **Mock mode (default):** keep `MOCK_LLM=true` in `.env` — no API keys, deterministic heuristics.
 - **Live LLM:** set `MOCK_LLM=false`, provide `OPENAI_API_KEY`, and optionally adjust `OPENAI_MODEL`. Each agent uses `ChatOpenAI.with_structured_output(...)` with explicit system prompts and JSON tool/research context.
 
@@ -113,6 +124,8 @@ Optional Redis memory: set `REDIS_URL=redis://localhost:6379/0` (falls back to i
 ```bash
 MOCK_LLM=true tadvisor decide --symbol AAPL --equity 1000000
 ```
+
+`--equity` is [account equity](docs/glossary.md#equity) for sizing and reporting in the agent request.
 
 **Mock backtest loop** (legacy flat book, or YAML-driven symbols + `PortfolioState` from ledger):
 

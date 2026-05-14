@@ -6,12 +6,19 @@ import os
 import unittest
 
 os.environ.setdefault("MOCK_LLM", "true")
+# Avoid Langfuse HTTP during unit tests if credentials exist in ``.env``.
+os.environ["LANGFUSE_TRACING"] = "false"
 
 from agents.decide import decide
 from schemas.agent.outputs import FinalTradingDecision, PortfolioState
 
 
 class TestOrchestrator(unittest.TestCase):
+    def setUp(self) -> None:
+        from config.settings import get_settings
+
+        get_settings.cache_clear()
+
     def test_run_returns_final_schema(self) -> None:
         pf = PortfolioState(
             equity=500_000.0,

@@ -9,11 +9,25 @@ description = "Multi-agent LangChain trading scaffold with YAML portfolios and s
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "pydantic>=2.6,<3",
-    "pydantic-settings>=2.2,<3",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.4,<3",
     "PyYAML>=6.0",
+    "python-dotenv>=1.0.1",
     "APScheduler>=3.10,<4",
+    "langfuse>=3.0",
+    "langchain>=0.3.18",
+    "langchain-core>=0.3.18",
+    "langchain-openai>=0.2.14",
+    "langchain-ollama>=0.2.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "tenacity>=8.5.0",
+    "httpx>=0.27.0",
+    "redis>=5.2.0",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
 
 [tool.setuptools.packages.find]
 include = ["agents*", "api*", "config*", "schemas*", "tools*", "portfolio*", "cli*"]
