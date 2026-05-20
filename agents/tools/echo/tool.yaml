@@ -1,0 +1,3 @@
+id: echo
+enabled: true
+description: Returns the input message unchanged (for registry / CLI harness tests).

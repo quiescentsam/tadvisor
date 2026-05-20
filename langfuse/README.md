@@ -103,6 +103,16 @@ docker compose down -v
 
 ## Troubleshooting
 
+- **ClickHouse unhealthy / exit 137 / restart loop (Colima)** — Check `docker inspect langfuse-clickhouse-1 --format '{{.State.OOMKilled}}'`. If `true`, the Docker VM ran out of RAM. Colima defaults to **2GiB**, which is too small for Postgres + ClickHouse + Redis + MinIO + Langfuse. Give the VM more memory, then bring the stack back up:
+
+  ```bash
+  colima stop
+  colima start --memory 8 --cpu 4
+  cd langfuse && docker compose up -d
+  ```
+
+  ClickHouse logs may also warn `Available memory at server startup is too low (2GiB)` before it is killed.
+
 - **Containers stay unhealthy** — Run `docker compose ps` and `docker compose logs <service>` for the failing service. ClickHouse and Postgres often need a short warm-up on first start.
 - **Cannot sign in / session errors** — Confirm `NEXTAUTH_URL` matches the URL you use in the browser (scheme, host, and port).
 - **SDK cannot reach Langfuse** — From code running on the host, the API base URL is usually `http://localhost:3000`. From code running *inside another Docker container*, use the hostname `langfuse-web` and port `3000` on the Docker network, or publish the web port and use `host.docker.internal` where supported.

@@ -1,0 +1,3 @@
+id: sample_off
+enabled: false
+description: Intentionally disabled manifest used by tests and docs.

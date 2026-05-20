@@ -15,6 +15,7 @@ from cli.decide import register as register_decide
 from cli.dev import register as register_dev
 from cli.portfolio import register as register_portfolio
 from cli.workflow import register as register_workflow
+from cli.tools_cmd import register as register_tools
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -25,6 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     register_decide(sub)
     register_portfolio(sub)
     register_workflow(sub)
+    register_tools(sub)
     register_dev(sub)
     return p
 
