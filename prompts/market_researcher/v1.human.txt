@@ -1,0 +1,4 @@
+Symbol: {symbol}
+
+Tool JSON (ground truth for this turn):
+{tool_json}

@@ -2,9 +2,10 @@
 
 Production-oriented Python layout for three cooperating agents:
 
-1. **Market Researcher** — pulls mock OHLCV + sentiment, emits `MarketResearchOutput`.
-2. **Risk Advisor** — combines portfolio state + mock risk metrics, emits `RiskAssessmentOutput`.
-3. **Senior Trader** — consumes structured JSON from both, emits `FinalTradingDecision`.
+1. **Coordinator** — validates `PortfolioState`, plans which agents run, normalizes symbol.
+2. **Market Researcher** — pulls mock OHLCV + sentiment, emits `MarketResearchOutput`.
+3. **Risk Advisor** — combines portfolio state + mock risk metrics, emits `RiskAssessmentOutput`.
+4. **Senior Trader** — consumes structured JSON from both, emits `FinalTradingDecision`.
 
 Inter-agent payloads are **Pydantic models** serialized to JSON inside prompts when the real LLM path is enabled (`MOCK_LLM=false`).
 
@@ -37,12 +38,14 @@ tadvisor/
 ├── agents/
 │   ├── decide.py               # public decide / adecide API
 │   ├── llm_factory.py
+│   ├── coordinator.py
+│   ├── trading_graph.py          # LangGraph compile + routing
+│   ├── trading_orchestrator.py
 │   ├── market_researcher.py
 │   ├── memory/                 # agent run traces (in-process / optional Redis)
 │   │   └── store.py
 │   ├── risk_advisor.py
-│   ├── senior_trader.py
-│   └── trading_orchestrator.py # Research → Risk → Senior chain
+│   └── senior_trader.py
 ├── api/
 │   ├── __init__.py             # exports app for uvicorn api:app
 │   ├── main.py                 # FastAPI app + router wiring
@@ -146,6 +149,7 @@ MOCK_LLM=true tadvisor-portfolio simulate --id conservative_balanced --prices AA
 ```bash
 MOCK_LLM=true uvicorn api:app --host 0.0.0.0 --port 8000
 # POST /decide — JSON body matching PortfolioRequest
+# POST /decide/stream — same body, NDJSON (one DecideStreamEvent per line)
 # POST /portfolios/load — {"yaml_path": "/abs/path/to/portfolio.yaml"}
 # POST /portfolios/{id}/simulate — {"prices": {"AAPL": 190}, "reset": false}
 # POST /portfolios/{id}/status — {"prices": {...}}

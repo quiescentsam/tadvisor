@@ -38,6 +38,7 @@ class AgentDecisionRecord(BaseModel):
     step: int
     symbol: str
     research: dict[str, Any] = Field(default_factory=dict)
+    competitive: dict[str, Any] = Field(default_factory=dict)
     risk: dict[str, Any] = Field(default_factory=dict)
     trader: dict[str, Any] = Field(default_factory=dict)
     ts: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())

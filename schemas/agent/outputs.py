@@ -2,9 +2,50 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
+
+DecideStreamStage = Literal[
+    "coordinator",
+    "coordinator_reject",
+    "research_stub",
+    "risk_stub",
+    "market_researcher",
+    "risk_advisor",
+    "senior_trader",
+    "senior_stub",
+    "done",
+]
+
+
+class CoordinatorOutput(BaseModel):
+    """Coordinator validation and routing plan for the trading graph."""
+
+    valid: bool = Field(description="False stops the pipeline with a coordinator reject.")
+    validation_errors: list[str] = Field(default_factory=list)
+    normalized_symbol: str = Field(default="", description="Uppercased ticker after validation.")
+    listed_exchange: str = Field(
+        default="",
+        description="Exchange where the ticker is listed (when validated).",
+    )
+    traded_currency: str = Field(
+        default="",
+        description="ISO trading currency from market data (e.g. USD, EUR, JPY, GBp).",
+    )
+    run_market_researcher: bool = Field(
+        default=True,
+        description="When true, run market_researcher; else use research_stub if risk/senior run.",
+    )
+    run_risk_advisor: bool = Field(
+        default=True,
+        description="When true, run risk_advisor; else use risk_stub before senior_trader.",
+    )
+    run_senior_trader: bool = Field(
+        default=True,
+        description="When true, run senior_trader for BUY/SELL/HOLD.",
+    )
+    rationale: str = Field(default="", description="Why these agents were selected or skipped.")
 
 
 class OHLCVBar(BaseModel):
@@ -42,7 +83,52 @@ class MarketResearchOutput(BaseModel):
         default_factory=list,
         description="Subset of OHLCV used in analysis.",
     )
+    needs_competitive_analysis: bool = Field(
+        default=False,
+        description="When true, market_researcher invokes competitive_analyser before finishing.",
+    )
+    competitive: CompetitiveAnalysisOutput | None = Field(
+        default=None,
+        description="Peer hours/days analysis when market_researcher invoked competitive_analyser.",
+    )
     notes: str = Field(default="", description="Concise analyst notes.")
+
+
+class CompetitiveAnalysisOutput(BaseModel):
+    """Structured output from the Competitive Analyser agent."""
+
+    symbol: str
+    competitors: list[str] = Field(default_factory=list)
+    hours_trend: Literal["bullish", "bearish", "neutral"] = Field(
+        description="Competitive landscape bias over the recent hours window.",
+    )
+    days_trend: Literal["bullish", "bearish", "neutral"] = Field(
+        description="Competitive landscape bias over the recent days window.",
+    )
+    target_hours_change_pct: float = Field(
+        description="Target symbol % change over the hours window.",
+    )
+    target_days_change_pct: float = Field(
+        description="Target symbol % change over the days window.",
+    )
+    peer_hours_change_pct: dict[str, float] = Field(
+        default_factory=dict,
+        description="Peer symbol to % change over the hours window.",
+    )
+    peer_days_change_pct: dict[str, float] = Field(
+        default_factory=dict,
+        description="Peer symbol to % change over the days window.",
+    )
+    relative_strength_hours: float = Field(
+        description="Target hours change minus peer average.",
+    )
+    relative_strength_days: float = Field(
+        description="Target days change minus peer average.",
+    )
+    competitive_pressure: Literal["low", "moderate", "high"] = Field(
+        description="How strongly peers are outperforming the target.",
+    )
+    notes: str = Field(default="", description="Concise competitive narrative.")
 
 
 class RiskFlags(BaseModel):
@@ -107,6 +193,16 @@ class OrchestratorContext(BaseModel):
 class OrchestratorTrace(BaseModel):
     """Full agent chain output for logging, tests, and portfolio status."""
 
+    coordinator: CoordinatorOutput
     research: MarketResearchOutput
     risk: RiskAssessmentOutput
     final: FinalTradingDecision
+
+
+class DecideStreamEvent(BaseModel):
+    """One NDJSON line from ``astream_trace`` / ``POST /decide/stream``."""
+
+    stage: DecideStreamStage
+    payload: dict[str, Any] = Field(
+        description="Stage output, e.g. research, risk, final; ``done`` includes full trace.",
+    )

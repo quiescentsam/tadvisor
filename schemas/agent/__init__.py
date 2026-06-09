@@ -1,6 +1,8 @@
 """Agent-facing structured I/O models."""
 
 from schemas.agent.outputs import (
+    CompetitiveAnalysisOutput,
+    CoordinatorOutput,
     FinalTradingDecision,
     MarketResearchOutput,
     OHLCVBar,
@@ -12,6 +14,8 @@ from schemas.agent.outputs import (
 )
 
 __all__ = [
+    "CompetitiveAnalysisOutput",
+    "CoordinatorOutput",
     "FinalTradingDecision",
     "MarketResearchOutput",
     "OHLCVBar",

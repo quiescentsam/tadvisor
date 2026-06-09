@@ -1,0 +1,11 @@
+Market research JSON:
+{research_json}
+
+Competitive analysis JSON:
+{competitive_json}
+
+Risk assessment JSON:
+{risk_json}
+
+Portfolio JSON:
+{portfolio_json}

@@ -1,0 +1,7 @@
+Symbol: {symbol}
+
+Market research JSON:
+{research_json}
+
+Competitor tool JSON (ground truth for this turn):
+{tool_json}

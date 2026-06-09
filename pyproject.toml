@@ -19,6 +19,7 @@ dependencies = [
     "langchain-core>=0.3.18",
     "langchain-openai>=0.2.14",
     "langchain-ollama>=0.2.0",
+    "langgraph>=1.2.0",
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
     "tenacity>=8.5.0",

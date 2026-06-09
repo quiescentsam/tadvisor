@@ -26,7 +26,15 @@ _BOOK_HEADERS = [
 ]
 _POSITION_HEADERS = ["symbol", "quantity", "avg_entry_price", "mark_price", "updated_at"]
 _TRADE_HEADERS = ["trade_id", "symbol", "side", "quantity", "price", "fees", "ts", "status"]
-_DECISION_HEADERS = ["step", "symbol", "ts", "research_json", "risk_json", "trader_json"]
+_DECISION_HEADERS = [
+    "step",
+    "symbol",
+    "ts",
+    "research_json",
+    "competitive_json",
+    "risk_json",
+    "trader_json",
+]
 _POSITION_HISTORY_HEADERS = [
     "cycle_ts",
     "symbol",
@@ -124,6 +132,7 @@ def save_ledger(ledger: PortfolioLedger, base_dir: Path | str) -> None:
                     "symbol": d.symbol,
                     "ts": d.ts,
                     "research_json": json.dumps(d.research, separators=(",", ":")),
+                    "competitive_json": json.dumps(d.competitive, separators=(",", ":")),
                     "risk_json": json.dumps(d.risk, separators=(",", ":")),
                     "trader_json": json.dumps(d.trader, separators=(",", ":")),
                 },
@@ -275,6 +284,7 @@ def load_ledger(config: PortfolioConfigRoot, base_dir: Path | str) -> PortfolioL
                         symbol=dr["symbol"],
                         ts=dr.get("ts") or "",
                         research=json.loads(dr.get("research_json") or "{}"),
+                        competitive=json.loads(dr.get("competitive_json") or "{}"),
                         risk=json.loads(dr.get("risk_json") or "{}"),
                         trader=json.loads(dr.get("trader_json") or "{}"),
                     ),

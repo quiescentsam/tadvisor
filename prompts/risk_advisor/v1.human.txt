@@ -1,0 +1,8 @@
+Market research JSON:
+{research_json}
+
+Competitive analysis JSON:
+{competitive_json}
+
+Portfolio JSON:
+{portfolio_json}

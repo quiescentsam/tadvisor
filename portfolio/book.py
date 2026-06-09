@@ -121,6 +121,9 @@ class PortfolioLedger:
                 step=step,
                 symbol=symbol,
                 research=trace.research.model_dump(mode="json"),
+                competitive=trace.research.competitive.model_dump(mode="json")
+                if trace.research.competitive
+                else {},
                 risk=trace.risk.model_dump(mode="json"),
                 trader=trace.final.model_dump(mode="json"),
             )

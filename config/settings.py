@@ -54,6 +54,22 @@ class Settings(BaseSettings):
     langfuse_tracing: bool = Field(default=True, alias="LANGFUSE_TRACING")
     # Langfuse Python SDK reads this name (not LANGFUSE_TRACING).
     langfuse_sdk_tracing_enabled: bool = Field(default=True, alias="LANGFUSE_TRACING_ENABLED")
+    prompt_version: str = Field(default="v1", alias="PROMPT_VERSION")
+    coordinator_prompt_version: str | None = Field(
+        default=None,
+        alias="COORDINATOR_PROMPT_VERSION",
+    )
+    prompt_source: Literal["file", "langfuse", "auto"] = Field(
+        default="file",
+        alias="PROMPT_SOURCE",
+    )
+    prompt_langfuse_label: str = Field(default="production", alias="PROMPT_LANGFUSE_LABEL")
+    ticker_validate_traded: bool = Field(default=True, alias="TICKER_VALIDATE_TRADED")
+    ticker_lookup_timeout: float = Field(default=5.0, alias="TICKER_LOOKUP_TIMEOUT")
+    stock_exchanges: str = Field(
+        default="US,UK,DE,JP,HK,FR,NL,CH,AU,CA,IN",
+        alias="STOCK_EXCHANGES",
+    )
 
     @field_validator(
         "langfuse_public_key",
@@ -74,6 +90,20 @@ class Settings(BaseSettings):
         pk = (self.langfuse_public_key or "").strip()
         sk = (self.langfuse_secret_key or "").strip()
         return bool(pk and sk)
+
+    def ticker_validation_enabled(self) -> bool:
+        """Live traded-ticker checks (skipped in mock LLM mode unless forced on)."""
+        if not self.ticker_validate_traded:
+            return False
+        if self.mock_llm:
+            return False
+        return True
+
+    def stock_exchange_list(self) -> list[str]:
+        """Ordered exchange codes from ``STOCK_EXCHANGES`` (see ``tools.ticker_lookup``)."""
+        from tools.ticker_lookup import parse_stock_exchanges
+
+        return parse_stock_exchanges(self.stock_exchanges)
 
 
 @lru_cache

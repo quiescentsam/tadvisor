@@ -1,0 +1,46 @@
+# Git source of truth for agent prompts. Sync to Langfuse: tadvisor prompts sync
+# Runtime: PROMPT_SOURCE=file (default) | langfuse | auto
+
+default_version: v1
+langfuse_label: production
+
+agents:
+  coordinator:
+    langfuse_name: tadvisor-coordinator
+    production: v1
+    versions:
+      v1:
+        system: coordinator/v1.system.txt
+        human: coordinator/v1.human.txt
+
+  market_researcher:
+    langfuse_name: tadvisor-market-researcher
+    production: v1
+    versions:
+      v1:
+        system: market_researcher/v1.system.txt
+        human: market_researcher/v1.human.txt
+
+  risk_advisor:
+    langfuse_name: tadvisor-risk-advisor
+    production: v1
+    versions:
+      v1:
+        system: risk_advisor/v1.system.txt
+        human: risk_advisor/v1.human.txt
+
+  senior_trader:
+    langfuse_name: tadvisor-senior-trader
+    production: v1
+    versions:
+      v1:
+        system: senior_trader/v1.system.txt
+        human: senior_trader/v1.human.txt
+
+  competitive_analyser:
+    langfuse_name: tadvisor-competitive-analyser
+    production: v1
+    versions:
+      v1:
+        system: competitive_analyser/v1.system.txt
+        human: competitive_analyser/v1.human.txt

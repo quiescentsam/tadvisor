@@ -8,8 +8,15 @@ should construct :class:`agents.trading_orchestrator.TradingOrchestrator` or cal
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+
 from agents.memory.store import MemoryStore
-from schemas.agent.outputs import FinalTradingDecision, OrchestratorTrace, PortfolioState
+from schemas.agent.outputs import (
+    DecideStreamEvent,
+    FinalTradingDecision,
+    OrchestratorTrace,
+    PortfolioState,
+)
 
 from agents.trading_orchestrator import TradingOrchestrator
 
@@ -54,3 +61,17 @@ async def adecide_with_trace(
     return await TradingOrchestrator(memory=memory, portfolio_id=portfolio_id).arun_with_trace(
         portfolio
     )
+
+
+async def adecide_stream(
+    portfolio: PortfolioState,
+    *,
+    memory: MemoryStore | None = None,
+    portfolio_id: str | None = None,
+) -> AsyncIterator[DecideStreamEvent]:
+    """Async stream: one event per agent stage, then ``done`` (memory persisted before ``done``)."""
+    async for event in TradingOrchestrator(
+        memory=memory,
+        portfolio_id=portfolio_id,
+    ).astream_trace(portfolio):
+        yield event

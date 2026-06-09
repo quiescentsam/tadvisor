@@ -3,19 +3,42 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import logging
 import sys
 
-from agents.decide import decide
+from agents.decide import adecide_stream, decide
 
 logger = logging.getLogger(__name__)
+
+
+def _portfolio_from_args(args: argparse.Namespace):
+    from schemas.agent.outputs import PortfolioState
+
+    cash = args.cash if args.cash is not None else args.equity
+    return PortfolioState(
+        equity=args.equity,
+        cash=cash,
+        symbol=args.symbol,
+        position_quantity=args.position_quantity,
+        avg_entry_price=args.avg_entry_price,
+        max_position_fraction=args.max_position_fraction,
+        risk_budget_fraction=args.risk_budget_fraction,
+    )
+
+
+async def _run_stream(pf) -> int:
+    async for event in adecide_stream(pf):
+        print(json.dumps(event.model_dump(mode="json")), flush=True)
+        if event.stage == "done":
+            logger.info("Final decision: %s", event.payload.get("final", {}).get("decision"))
+    return 0
 
 
 def cmd_decide(args: argparse.Namespace) -> int:
     """Same inputs as ``POST /decide`` / ``PortfolioState``."""
     from config.settings import get_settings
-    from schemas.agent.outputs import PortfolioState
 
     settings = get_settings()
     level = getattr(logging, settings.log_level.upper(), logging.INFO)
@@ -25,16 +48,10 @@ def cmd_decide(args: argparse.Namespace) -> int:
         stream=sys.stdout,
         force=True,
     )
-    cash = args.cash if args.cash is not None else args.equity
-    pf = PortfolioState(
-        equity=args.equity,
-        cash=cash,
-        symbol=args.symbol,
-        position_quantity=args.position_quantity,
-        avg_entry_price=args.avg_entry_price,
-        max_position_fraction=args.max_position_fraction,
-        risk_budget_fraction=args.risk_budget_fraction,
-    )
+    pf = _portfolio_from_args(args)
+    if args.stream:
+        return asyncio.run(_run_stream(pf))
+
     out = decide(pf)
     logger.info("Final decision: %s", out.decision)
     print(json.dumps(out.model_dump(), indent=2))
@@ -62,5 +79,10 @@ def register(sub: argparse._SubParsersAction) -> None:
         type=float,
         default=0.05,
         help="Risk budget fraction (0–1)",
+    )
+    p.add_argument(
+        "--stream",
+        action="store_true",
+        help="NDJSON: one line per stage (market_researcher, risk_advisor, senior_trader, done)",
     )
     p.set_defaults(func=cmd_decide)

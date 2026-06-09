@@ -1,6 +1,14 @@
 # Langfuse (local Docker)
 
-This directory runs a **self-hosted [Langfuse](https://langfuse.com)** stack so you can capture traces, scores, and prompts during development. Wire the Langfuse SDK from application code in a separate step.
+This directory runs a **self-hosted [Langfuse](https://langfuse.com)** stack so you can capture traces, scores, and prompts during development.
+
+**Prompts:** git files under [`../prompts/`](../prompts/) are the source of truth. After Langfuse is up and API keys are in the repo root `.env`, sync prompts:
+
+```bash
+tadvisor prompts sync
+```
+
+Set `PROMPT_SOURCE=langfuse` or `auto` in `.env` to fetch the `production` label at runtime. See [`../prompts/README.md`](../prompts/README.md).
 
 ## What runs here
 
@@ -117,6 +125,7 @@ docker compose down -v
 - **Cannot sign in / session errors** — Confirm `NEXTAUTH_URL` matches the URL you use in the browser (scheme, host, and port).
 - **SDK cannot reach Langfuse** — From code running on the host, the API base URL is usually `http://localhost:3000`. From code running *inside another Docker container*, use the hostname `langfuse-web` and port `3000` on the Docker network, or publish the web port and use `host.docker.internal` where supported.
 - **Tadvisor runs but the Langfuse UI stays empty** — Put `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` in the **tadvisor repository root** `.env` (the same file as `OPENAI_API_KEY`), not only in `langfuse/.env`. Ensure `LANGFUSE_TRACING_ENABLED` is not set to `false` in your shell or `.env`. Run with `LOG_LEVEL=DEBUG` or `LANGFUSE_DEBUG=true` to see exporter diagnostics.
+- admin@admin.com/Admin$123
 
 ## Further reading
 
