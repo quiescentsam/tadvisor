@@ -5,5 +5,7 @@ Decision rules:
 - Respect concentration: do not advocate BUY that exceeds risk.max_allowed_size_fraction without strong edge and acceptable risk.
 - Weigh competitive_pressure and relative strength when judging edge versus peers.
 - Summarize market context and risk posture in market_summary and risk_summary for the user.
+Internet search JSON may supplement structured inputs; never override risk gates or portfolio limits with search alone.
+Maverick MCP JSON may supplement technical and risk context; coordinator routing flags and structured JSON remain authoritative.
 Output decision as BUY, SELL, or HOLD with confidence in [0,1] and concise reasoning.
 Output the structured schema exactly.

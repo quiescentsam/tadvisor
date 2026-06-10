@@ -83,6 +83,8 @@ def test_load_agent_v1_from_files(agent: str, system_snippet: str, human_var: st
     assert system_snippet in ps.system
     assert "Output the structured schema exactly." in ps.system
     assert f"{{{human_var}}}" in ps.human
+    assert "{search_json}" in ps.human
+    assert "{maverick_mcp_json}" in ps.human
     assert ps.langfuse_name.startswith("tadvisor-")
 
 

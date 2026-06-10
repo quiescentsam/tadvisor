@@ -18,6 +18,8 @@ from schemas.agent.outputs import (
     PortfolioState,
 )
 from tools.competitor_analysis import competitor_analysis_tool
+from tools.internet_search import internet_search_json_for_agent
+from tools.maverick_context import maverick_mcp_json_for_agent
 
 logger = logging.getLogger(__name__)
 
@@ -130,10 +132,18 @@ def build_competitive_analyser_runnable() -> Runnable[dict[str, Any], Competitiv
             indent=2,
         )
         tool_json = json.dumps(tools, indent=2)
+        search_json = internet_search_json_for_agent("competitive_analyser", symbol)
+        maverick_mcp_json = maverick_mcp_json_for_agent("competitive_analyser", symbol)
         chain = _llm_chain()
         return invoke_with_retry(
             chain,
-            {"symbol": symbol, "research_json": research_json, "tool_json": tool_json},
+            {
+                "symbol": symbol,
+                "research_json": research_json,
+                "tool_json": tool_json,
+                "search_json": search_json,
+                "maverick_mcp_json": maverick_mcp_json,
+            },
         )
 
     return RunnableLambda(branch)
@@ -154,8 +164,16 @@ async def acompetitive_analyse(
         indent=2,
     )
     tool_json = json.dumps(tools, indent=2)
+    search_json = internet_search_json_for_agent("competitive_analyser", symbol)
+    maverick_mcp_json = maverick_mcp_json_for_agent("competitive_analyser", symbol)
     chain = _llm_chain()
     return await ainvoke_with_retry(
         chain,
-        {"symbol": symbol, "research_json": research_json, "tool_json": tool_json},
+        {
+            "symbol": symbol,
+            "research_json": research_json,
+            "tool_json": tool_json,
+            "search_json": search_json,
+            "maverick_mcp_json": maverick_mcp_json,
+        },
     )

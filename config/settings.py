@@ -8,6 +8,7 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProvider = Literal["openai", "ollama"]
+WebSearchProvider = Literal["duckduckgo", "tavily", "serper"]
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _ROOT_ENV = _REPO_ROOT / ".env"
@@ -70,6 +71,28 @@ class Settings(BaseSettings):
         default="US,UK,DE,JP,HK,FR,NL,CH,AU,CA,IN",
         alias="STOCK_EXCHANGES",
     )
+    web_search_enabled: bool = Field(default=True, alias="WEB_SEARCH_ENABLED")
+    web_search_provider: WebSearchProvider = Field(
+        default="duckduckgo",
+        alias="WEB_SEARCH_PROVIDER",
+    )
+    web_search_max_results: int = Field(default=5, alias="WEB_SEARCH_MAX_RESULTS")
+    web_search_timeout: float = Field(default=10.0, alias="WEB_SEARCH_TIMEOUT")
+    tavily_api_key: str | None = Field(default=None, alias="TAVILY_API_KEY")
+    serper_api_key: str | None = Field(default=None, alias="SERPER_API_KEY")
+    maverick_mcp_enabled: bool = Field(default=True, alias="MAVERICK_MCP_ENABLED")
+    maverick_mcp_url: str = Field(
+        default="http://localhost:8003/mcp",
+        alias="MAVERICK_MCP_URL",
+    )
+    maverick_mcp_timeout: float = Field(default=60.0, alias="MAVERICK_MCP_TIMEOUT")
+
+    @field_validator("web_search_provider", mode="before")
+    @classmethod
+    def _normalize_web_search_provider(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
 
     @field_validator(
         "langfuse_public_key",

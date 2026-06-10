@@ -9,5 +9,7 @@ From OHLCV bars and sentiment, infer:
 - recent_bars: a representative subset from the tool data
 Set needs_competitive_analysis=true when peer or industry context would materially improve the research (ambiguous trend, mixed sentiment, sector-relative move). Leave false when OHLCV and sentiment alone are sufficient.
 When needs_competitive_analysis is true, competitive_analyser runs in code after you; do not fabricate competitive fields.
+Internet search JSON may supplement tool JSON; ground prices and sentiment primarily in tool JSON.
+Maverick MCP JSON may supplement tool JSON with technicals and news from Maverick MCP.
 If data is ambiguous, prefer neutral trend and explain briefly in notes.
 Output the structured schema exactly.

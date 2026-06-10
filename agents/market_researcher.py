@@ -15,6 +15,8 @@ from agents.prompt_loader import chat_messages_for_agent
 from config.settings import get_settings
 from schemas.agent.outputs import MarketResearchOutput, OHLCVBar, PortfolioState
 from tools.market_data import market_data_tool
+from tools.internet_search import internet_search_json_for_agent
+from tools.maverick_context import maverick_mcp_json_for_agent
 from tools.news_sentiment import news_sentiment_tool
 
 logger = logging.getLogger(__name__)
@@ -138,8 +140,18 @@ def build_market_researcher_runnable() -> Runnable[dict[str, Any], MarketResearc
             logger.info("MarketResearcher mock path symbol=%s", symbol)
             return _mock_from_tools(symbol, tools)
         tool_json = json.dumps(tools, indent=2)
+        search_json = internet_search_json_for_agent("market_researcher", symbol)
+        maverick_mcp_json = maverick_mcp_json_for_agent("market_researcher", symbol)
         chain = _llm_chain()
-        out = invoke_with_retry(chain, {"symbol": symbol, "tool_json": tool_json})
+        out = invoke_with_retry(
+            chain,
+            {
+                "symbol": symbol,
+                "tool_json": tool_json,
+                "search_json": search_json,
+                "maverick_mcp_json": maverick_mcp_json,
+            },
+        )
         if out.needs_competitive_analysis:
             return _run_competitive_sync(symbol, portfolio, out)
         return out
@@ -158,8 +170,18 @@ async def aresearch(
         logger.info("MarketResearcher async mock symbol=%s", symbol)
         return _mock_from_tools(symbol, tools)
     tool_json = json.dumps(tools, indent=2)
+    search_json = internet_search_json_for_agent("market_researcher", symbol)
+    maverick_mcp_json = maverick_mcp_json_for_agent("market_researcher", symbol)
     chain = _llm_chain()
-    out = await ainvoke_with_retry(chain, {"symbol": symbol, "tool_json": tool_json})
+    out = await ainvoke_with_retry(
+        chain,
+        {
+            "symbol": symbol,
+            "tool_json": tool_json,
+            "search_json": search_json,
+            "maverick_mcp_json": maverick_mcp_json,
+        },
+    )
     if out.needs_competitive_analysis:
         return await _run_competitive_async(symbol, portfolio, out)
     return out

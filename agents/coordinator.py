@@ -23,6 +23,8 @@ from schemas.agent.outputs import (
     RiskFlags,
 )
 from tools.ticker_lookup import lookup_traded_ticker
+from tools.internet_search import internet_search_json_for_agent
+from tools.maverick_context import maverick_mcp_json_for_agent
 
 logger = logging.getLogger(__name__)
 
@@ -182,8 +184,17 @@ def _coordinate_portfolio(portfolio: PortfolioState) -> CoordinatorOutput:
     if settings.mock_llm:
         return _plan_agents(portfolio, validation)
     portfolio_json = json.dumps(portfolio.model_dump(mode="json"), indent=2)
+    search_json = internet_search_json_for_agent("coordinator", portfolio.symbol)
+    maverick_mcp_json = maverick_mcp_json_for_agent("coordinator", portfolio.symbol)
     chain = _llm_chain()
-    out = invoke_with_retry(chain, {"portfolio_json": portfolio_json})
+    out = invoke_with_retry(
+        chain,
+        {
+            "portfolio_json": portfolio_json,
+            "search_json": search_json,
+            "maverick_mcp_json": maverick_mcp_json,
+        },
+    )
     return out.model_copy(
         update={
             "normalized_symbol": validation.normalized_symbol or out.normalized_symbol,
@@ -278,8 +289,17 @@ async def acoordinate(portfolio: PortfolioState) -> CoordinatorOutput:
     if settings.mock_llm:
         return _plan_agents(portfolio, validation)
     portfolio_json = json.dumps(portfolio.model_dump(mode="json"), indent=2)
+    search_json = internet_search_json_for_agent("coordinator", portfolio.symbol)
+    maverick_mcp_json = maverick_mcp_json_for_agent("coordinator", portfolio.symbol)
     chain = _llm_chain()
-    out = await ainvoke_with_retry(chain, {"portfolio_json": portfolio_json})
+    out = await ainvoke_with_retry(
+        chain,
+        {
+            "portfolio_json": portfolio_json,
+            "search_json": search_json,
+            "maverick_mcp_json": maverick_mcp_json,
+        },
+    )
     return out.model_copy(
         update={
             "normalized_symbol": validation.normalized_symbol or out.normalized_symbol,

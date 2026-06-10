@@ -11,4 +11,6 @@ From peer and target moves, infer:
 - relative_strength_hours and relative_strength_days (target minus peer average)
 - competitive_pressure: low, moderate, or high when peers are outperforming the target
 If data is ambiguous, prefer neutral trends and explain briefly in notes.
+Internet search JSON may supplement tool JSON; peer metrics must come from tool JSON.
+Maverick MCP JSON may supplement peer and screening context from Maverick MCP.
 Output the structured schema exactly.

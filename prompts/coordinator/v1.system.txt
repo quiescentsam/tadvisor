@@ -7,4 +7,6 @@ Decide which downstream agents are needed this turn:
 - run_senior_trader: true when a BUY/SELL/HOLD decision is required.
 If run_risk_advisor is true, run_market_researcher must also be true unless research is already present (not in this API).
 Never set run_senior_trader without run_risk_advisor for a valid trade decision path.
+Internet search JSON may be provided for supplementary public context; structured portfolio JSON remains authoritative for validation.
+Maverick MCP JSON may provide stock info from the Maverick MCP server; treat as supplementary.
 Output the structured schema exactly.

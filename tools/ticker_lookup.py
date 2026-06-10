@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 import httpx
 
+from config.langfuse_tracing import trace_tool_call
+
 logger = logging.getLogger(__name__)
 
 _YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
@@ -117,6 +119,23 @@ def lookup_traded_ticker(
     order until a match is found. Successful and definitively-not-found lookups
     are cached for the process lifetime. Transient network failures are not cached.
     """
+    return trace_tool_call(
+        "ticker_lookup",
+        {
+            "symbol": (symbol or "").strip().upper(),
+            "timeout": timeout,
+            "exchanges": exchanges,
+        },
+        lambda: _lookup_traded_ticker_impl(symbol, timeout=timeout, exchanges=exchanges),
+    )
+
+
+def _lookup_traded_ticker_impl(
+    symbol: str,
+    *,
+    timeout: float = 5.0,
+    exchanges: list[str] | None = None,
+) -> TickerLookupResult:
     normalized = (symbol or "").strip().upper()
     if not normalized:
         return TickerLookupResult(symbol="", valid=False, error="symbol is required")

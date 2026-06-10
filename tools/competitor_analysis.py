@@ -8,6 +8,7 @@ from typing import Any
 
 from langchain_core.tools import tool
 
+from config.langfuse_tracing import trace_tool_call
 from tools.market_data import market_data_tool
 
 logger = logging.getLogger(__name__)
@@ -91,16 +92,29 @@ def competitor_analysis_tool(
         hours_bars,
         days_bars,
     )
-    target = _symbol_performance(sym, hours_bars=hours_bars, days_bars=days_bars)
-    peer_rows = [
-        _symbol_performance(peer, hours_bars=hours_bars, days_bars=days_bars)
-        for peer in peer_list
-    ]
-    return {
-        "symbol": sym,
-        "competitors": peer_list,
-        "target": target,
-        "peers": peer_rows,
-        "hours_bars": hours_bars,
-        "days_bars": days_bars,
-    }
+
+    def _run() -> dict[str, Any]:
+        target = _symbol_performance(sym, hours_bars=hours_bars, days_bars=days_bars)
+        peer_rows = [
+            _symbol_performance(peer, hours_bars=hours_bars, days_bars=days_bars)
+            for peer in peer_list
+        ]
+        return {
+            "symbol": sym,
+            "competitors": peer_list,
+            "target": target,
+            "peers": peer_rows,
+            "hours_bars": hours_bars,
+            "days_bars": days_bars,
+        }
+
+    return trace_tool_call(
+        "competitor_analysis",
+        {
+            "symbol": sym,
+            "peers": peer_list,
+            "hours_bars": hours_bars,
+            "days_bars": days_bars,
+        },
+        _run,
+    )

@@ -19,6 +19,8 @@ from schemas.agent.outputs import (
     RiskAssessmentOutput,
     RiskFlags,
 )
+from tools.internet_search import internet_search_json_for_agent
+from tools.maverick_context import maverick_mcp_json_for_agent
 from tools.risk_calculator import risk_calculator_tool
 
 logger = logging.getLogger(__name__)
@@ -99,6 +101,8 @@ def build_risk_advisor_runnable() -> Runnable[dict[str, Any], RiskAssessmentOutp
             indent=2,
         )
         portfolio_json = json.dumps(portfolio.model_dump(mode="json"), indent=2)
+        search_json = internet_search_json_for_agent("risk_advisor", portfolio.symbol)
+        maverick_mcp_json = maverick_mcp_json_for_agent("risk_advisor", portfolio.symbol)
         chain = _llm_chain()
         return invoke_with_retry(
             chain,
@@ -106,6 +110,8 @@ def build_risk_advisor_runnable() -> Runnable[dict[str, Any], RiskAssessmentOutp
                 "research_json": research_json,
                 "competitive_json": competitive_json,
                 "portfolio_json": portfolio_json,
+                "search_json": search_json,
+                "maverick_mcp_json": maverick_mcp_json,
             },
         )
 
@@ -126,6 +132,8 @@ async def arisk_assess(
         indent=2,
     )
     portfolio_json = json.dumps(portfolio.model_dump(mode="json"), indent=2)
+    search_json = internet_search_json_for_agent("risk_advisor", portfolio.symbol)
+    maverick_mcp_json = maverick_mcp_json_for_agent("risk_advisor", portfolio.symbol)
     chain = _llm_chain()
     return await ainvoke_with_retry(
         chain,
@@ -133,5 +141,7 @@ async def arisk_assess(
             "research_json": research_json,
             "competitive_json": competitive_json,
             "portfolio_json": portfolio_json,
+            "search_json": search_json,
+            "maverick_mcp_json": maverick_mcp_json,
         },
     )

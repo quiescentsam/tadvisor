@@ -6,3 +6,9 @@ Competitive analysis JSON:
 
 Portfolio JSON:
 {portfolio_json}
+
+Internet search JSON (supplementary public web context):
+{search_json}
+
+Maverick MCP JSON (stock analysis tools; supplementary context):
+{maverick_mcp_json}

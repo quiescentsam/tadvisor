@@ -19,6 +19,8 @@ from schemas.agent.outputs import (
     PortfolioState,
     RiskAssessmentOutput,
 )
+from tools.internet_search import internet_search_json_for_agent
+from tools.maverick_context import maverick_mcp_json_for_agent
 
 logger = logging.getLogger(__name__)
 
@@ -98,6 +100,8 @@ def build_senior_trader_runnable() -> Runnable[dict[str, Any], FinalTradingDecis
         )
         risk_json = json.dumps(risk.model_dump(mode="json"), indent=2)
         portfolio_json = json.dumps(portfolio.model_dump(mode="json"), indent=2)
+        search_json = internet_search_json_for_agent("senior_trader", portfolio.symbol)
+        maverick_mcp_json = maverick_mcp_json_for_agent("senior_trader", portfolio.symbol)
         chain = _llm_chain()
         return invoke_with_retry(
             chain,
@@ -106,6 +110,8 @@ def build_senior_trader_runnable() -> Runnable[dict[str, Any], FinalTradingDecis
                 "competitive_json": competitive_json,
                 "risk_json": risk_json,
                 "portfolio_json": portfolio_json,
+                "search_json": search_json,
+                "maverick_mcp_json": maverick_mcp_json,
             },
         )
 
@@ -128,6 +134,8 @@ async def adecide(
     )
     risk_json = json.dumps(risk.model_dump(mode="json"), indent=2)
     portfolio_json = json.dumps(portfolio.model_dump(mode="json"), indent=2)
+    search_json = internet_search_json_for_agent("senior_trader", portfolio.symbol)
+    maverick_mcp_json = maverick_mcp_json_for_agent("senior_trader", portfolio.symbol)
     chain = _llm_chain()
     return await ainvoke_with_retry(
         chain,
@@ -136,5 +144,7 @@ async def adecide(
             "competitive_json": competitive_json,
             "risk_json": risk_json,
             "portfolio_json": portfolio_json,
+            "search_json": search_json,
+            "maverick_mcp_json": maverick_mcp_json,
         },
     )

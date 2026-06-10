@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
+from collections.abc import Awaitable, Callable
+from dataclasses import asdict, is_dataclass
+from typing import Any, TypeVar
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
 
 _ready_logged = False
 
@@ -76,3 +80,84 @@ def flush_langfuse(client: Any | None) -> None:
         client.flush()
     except Exception as exc:  # pragma: no cover
         logger.warning("Langfuse flush failed: %s", exc)
+
+
+def serialize_for_langfuse(value: Any) -> Any:
+    """Convert tool/agent payloads to JSON-safe structures for Langfuse I/O."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if is_dataclass(value) and not isinstance(value, type):
+        return asdict(value)
+    dump = getattr(value, "model_dump", None)
+    if callable(dump):
+        return dump(mode="json")
+    if isinstance(value, dict):
+        return {str(k): serialize_for_langfuse(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [serialize_for_langfuse(v) for v in value]
+    return str(value)
+
+
+def trace_tool_call(
+    name: str,
+    tool_input: dict[str, Any],
+    fn: Callable[[], T],
+    *,
+    metadata: dict[str, Any] | None = None,
+) -> T:
+    """
+    Run ``fn`` inside a Langfuse ``tool`` observation (input + output).
+
+    No-op when Langfuse is disabled. Nests under the current OTEL span when
+    invoked from an agent stage (coordinator, market_researcher, etc.).
+    """
+    lf = get_langfuse_client()
+    if lf is None:
+        return fn()
+
+    obs_kwargs: dict[str, Any] = {
+        "as_type": "tool",
+        "name": name,
+        "input": serialize_for_langfuse(tool_input),
+    }
+    if metadata:
+        obs_kwargs["metadata"] = serialize_for_langfuse(metadata)
+
+    with lf.start_as_current_observation(**obs_kwargs) as sp:
+        try:
+            result = fn()
+            sp.update(output=serialize_for_langfuse(result))
+            return result
+        except Exception as exc:
+            sp.update(level="ERROR", status_message=str(exc))
+            raise
+
+
+async def trace_tool_call_async(
+    name: str,
+    tool_input: dict[str, Any],
+    fn: Callable[[], Awaitable[T]],
+    *,
+    metadata: dict[str, Any] | None = None,
+) -> T:
+    """Async variant of :func:`trace_tool_call`."""
+    lf = get_langfuse_client()
+    if lf is None:
+        return await fn()
+
+    obs_kwargs: dict[str, Any] = {
+        "as_type": "tool",
+        "name": name,
+        "input": serialize_for_langfuse(tool_input),
+    }
+    if metadata:
+        obs_kwargs["metadata"] = serialize_for_langfuse(metadata)
+
+    with lf.start_as_current_observation(**obs_kwargs) as sp:
+        try:
+            result = await fn()
+            sp.update(output=serialize_for_langfuse(result))
+            return result
+        except Exception as exc:
+            sp.update(level="ERROR", status_message=str(exc))
+            raise
