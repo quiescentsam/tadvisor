@@ -35,6 +35,18 @@ class TestOrchestrator(unittest.TestCase):
         self.assertLessEqual(out.confidence, 1.0)
         self.assertTrue(out.market_summary)
         self.assertTrue(out.risk_summary)
+        outlook = out.price_outlook
+        self.assertEqual(outlook.current.percent_change, 0.0)
+        for field in ("current", "day_7", "day_30", "day_90", "day_365"):
+            entry = getattr(outlook, field)
+            self.assertGreater(entry.value, 0.0)
+            self.assertGreaterEqual(entry.confidence, 0.0)
+            self.assertLessEqual(entry.confidence, 1.0)
+        base = outlook.current.value
+        for field in ("day_7", "day_30", "day_90", "day_365"):
+            entry = getattr(outlook, field)
+            expected_pct = round(((entry.value - base) / base) * 100.0, 2)
+            self.assertAlmostEqual(entry.percent_change, expected_pct)
 
 
 if __name__ == "__main__":

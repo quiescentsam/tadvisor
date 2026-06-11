@@ -10,6 +10,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable, RunnableLambda
 
 from agents.llm_factory import ainvoke_with_retry, invoke_with_retry, structured_runnable
+from agents.price_outlook import build_price_outlook
 from agents.prompt_loader import chat_messages_for_agent
 from config.settings import get_settings
 from schemas.agent.outputs import (
@@ -71,6 +72,11 @@ def _mock_decide(
         reasoning=reasoning,
         risk_summary=risk_summary,
         market_summary=market_summary,
+        price_outlook=build_price_outlook(
+            portfolio.symbol,
+            research=research,
+            base_confidence=confidence,
+        ),
     )
 
 

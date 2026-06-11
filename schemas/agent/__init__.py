@@ -11,6 +11,8 @@ from schemas.agent.outputs import (
     PortfolioState,
     RiskAssessmentOutput,
     RiskFlags,
+    StockValueOutlook,
+    ValueWithConfidence,
 )
 
 __all__ = [
@@ -24,4 +26,6 @@ __all__ = [
     "PortfolioState",
     "RiskAssessmentOutput",
     "RiskFlags",
+    "StockValueOutlook",
+    "ValueWithConfidence",
 ]

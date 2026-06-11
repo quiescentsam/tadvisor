@@ -12,6 +12,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable, RunnableLambda
 
 from agents.llm_factory import ainvoke_with_retry, invoke_with_retry, structured_runnable
+from agents.price_outlook import build_price_outlook
 from agents.prompt_loader import chat_messages_for_agent
 from config.settings import get_settings
 from schemas.agent.outputs import (
@@ -247,6 +248,11 @@ def stub_senior_decision(
         reasoning=reason,
         risk_summary=risk.rationale,
         market_summary=research.notes or f"{research.symbol} trend={research.trend}",
+        price_outlook=build_price_outlook(
+            portfolio.symbol,
+            research=research,
+            base_confidence=0.85,
+        ),
     )
 
 
@@ -262,6 +268,7 @@ def build_reject_decision(
         reasoning=f"Coordinator rejected input: {err}",
         risk_summary="No risk assessment (input invalid).",
         market_summary=f"No market research ({portfolio.symbol}).",
+        price_outlook=build_price_outlook(portfolio.symbol, base_confidence=0.9),
     )
 
 

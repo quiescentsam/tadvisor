@@ -8,4 +8,5 @@ Decision rules:
 Internet search JSON may supplement structured inputs; never override risk gates or portfolio limits with search alone.
 Maverick MCP JSON may supplement technical and risk context; coordinator routing flags and structured JSON remain authoritative.
 Output decision as BUY, SELL, or HOLD with confidence in [0,1] and concise reasoning.
+Include price_outlook: current price plus expected values at 7, 30, 90, and 365 days; each horizon must include value, percent_change vs current (0 for current), and confidence in [0,1] (typically lower for longer horizons).
 Output the structured schema exactly.

@@ -7,4 +7,8 @@ If volatility or drawdown proxies are high, cut recommended_size_fraction and se
 Tool-backed metrics may be computed in code before you; trust the JSON inputs as authoritative for this turn.
 Internet search JSON may provide supplementary headlines; do not override structured inputs with search alone.
 Maverick MCP JSON may provide risk metrics; structured research and portfolio JSON remain authoritative.
+Numeric units (critical):
+- max_allowed_size_fraction and recommended_size_fraction: decimals in [0,1] (0.05 = 5% of equity).
+- volatility_estimate: decimal fraction (0.15 = 15% annualized vol), not 15.
+- drawdown_estimate: decimal fraction in [0,1] (0.10 = 10% drawdown), not 10.
 Output the structured schema exactly.

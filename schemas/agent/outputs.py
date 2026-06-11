@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 DecideStreamStage = Literal[
     "coordinator",
@@ -152,13 +152,39 @@ class RiskAssessmentOutput(BaseModel):
         le=1.0,
         description="Suggested size after volatility and drawdown haircuts.",
     )
-    volatility_estimate: float = Field(ge=0.0, description="Annualized vol proxy.")
-    drawdown_estimate: float = Field(ge=0.0, le=1.0, description="Current DD proxy [0,1].")
+    volatility_estimate: float = Field(
+        ge=0.0,
+        description="Annualized volatility as a decimal fraction (e.g. 0.15 = 15%), not percent.",
+    )
+    drawdown_estimate: float = Field(
+        ge=0.0,
+        le=1.0,
+        description="Current drawdown as a decimal fraction in [0,1] (e.g. 0.10 = 10%), not percent.",
+    )
     flags: RiskFlags = Field(default_factory=RiskFlags)
     safe_to_trade: bool = Field(
         description="False means advisor would block or strongly discourage new risk.",
     )
     rationale: str = Field(description="Short risk narrative for the senior trader.")
+
+    @staticmethod
+    def _percent_to_fraction(value: Any, *, max_fraction: float | None = None) -> float:
+        x = float(value)
+        if x > 1.0:
+            x /= 100.0
+        if max_fraction is not None:
+            x = min(x, max_fraction)
+        return max(x, 0.0)
+
+    @field_validator("drawdown_estimate", mode="before")
+    @classmethod
+    def _normalize_drawdown(cls, value: Any) -> float:
+        return cls._percent_to_fraction(value, max_fraction=1.0)
+
+    @field_validator("volatility_estimate", mode="before")
+    @classmethod
+    def _normalize_volatility(cls, value: Any) -> float:
+        return cls._percent_to_fraction(value)
 
 
 class PortfolioState(BaseModel):
@@ -173,6 +199,49 @@ class PortfolioState(BaseModel):
     risk_budget_fraction: float = Field(default=0.05, ge=0.0, le=1.0)
 
 
+class ValueWithConfidence(BaseModel):
+    """A price level, percent change vs current, and confidence in that estimate."""
+
+    value: float = Field(description="Current or expected stock price in traded currency.")
+    percent_change: float = Field(
+        default=0.0,
+        description="Percent change vs current price (0 for current; e.g. 5.5 = +5.5%).",
+    )
+    confidence: float = Field(ge=0.0, le=1.0, description="Confidence in this price estimate.")
+
+
+class StockValueOutlook(BaseModel):
+    """Current price and forward expected values with per-horizon confidence."""
+
+    current: ValueWithConfidence = Field(description="Latest observed or inferred price.")
+    day_7: ValueWithConfidence = Field(description="Expected price in 7 calendar days.")
+    day_30: ValueWithConfidence = Field(description="Expected price in 30 calendar days.")
+    day_90: ValueWithConfidence = Field(description="Expected price in 90 calendar days.")
+    day_365: ValueWithConfidence = Field(description="Expected price in 365 calendar days.")
+
+    @model_validator(mode="after")
+    def _sync_percent_change(self) -> Self:
+        base = self.current.value
+        if base <= 0:
+            return self
+
+        for name, is_current in (
+            ("current", True),
+            ("day_7", False),
+            ("day_30", False),
+            ("day_90", False),
+            ("day_365", False),
+        ):
+            entry = getattr(self, name)
+            pct = (
+                0.0
+                if is_current
+                else round(((entry.value - base) / base) * 100.0, 2)
+            )
+            object.__setattr__(self, name, entry.model_copy(update={"percent_change": pct}))
+        return self
+
+
 class FinalTradingDecision(BaseModel):
     """End-to-end decision returned by the agent pipeline / Senior Trader."""
 
@@ -181,6 +250,9 @@ class FinalTradingDecision(BaseModel):
     reasoning: str
     risk_summary: str
     market_summary: str
+    price_outlook: StockValueOutlook = Field(
+        description="Current and forward expected stock values with confidence per horizon.",
+    )
 
 
 class OrchestratorContext(BaseModel):
