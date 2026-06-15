@@ -16,7 +16,7 @@ Inter-agent payloads are **Pydantic models** serialized to JSON inside prompts w
 | [docs/glossary.md](docs/glossary.md) | Financial terms used in this repo (e.g. [equity](docs/glossary.md#equity)). |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Install, CLI, FastAPI, portfolios, and tests (primary walkthrough). |
 | [cli/README.md](cli/README.md) | `tadvisor` / `tadvisor-portfolio` commands and workflows. |
-| `api/` | FastAPI app (`uvicorn api:app`). |
+| [Run the API](#run-the-api) | Start uvicorn, `/decide`, portfolio routes, and curl examples. |
 | [portfolio/portfolios/README.md](portfolio/portfolios/README.md) | YAML portfolio layout, validation, and samples. |
 | [portfolio/README.md](portfolio/README.md) | Loader, ledger, simulator, and package integration. |
 | [tests/README.md](tests/README.md) | Pytest layout and how to run tests. |
@@ -120,6 +120,68 @@ uv sync --extra dev
 
 Optional Redis memory: set `REDIS_URL=redis://localhost:6379/0` (falls back to in-memory if unreachable).
 
+## Run the API
+
+The FastAPI app is under `api/`. From the repo root:
+
+```bash
+source .venv/bin/activate          # required — uvicorn is inside the venv
+MOCK_LLM=true uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+Without activating the venv, use the full path: `.venv/bin/uvicorn api:app --host 127.0.0.1 --port 8000`.
+
+Add `--reload` for local dev (auto-restart on code changes). `MOCK_LLM` can also be set in `.env` instead of on the command line.
+
+| URL | Purpose |
+| --- | --- |
+| http://127.0.0.1:8000/docs | Swagger UI (try endpoints interactively) |
+| http://127.0.0.1:8000/redoc | ReDoc API reference |
+| http://127.0.0.1:8000/health | Liveness check |
+
+**Single decision** — `POST /decide` (body mirrors `PortfolioState` / CLI `--equity`):
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/decide \
+  -H "Content-Type: application/json" \
+  -d '{
+    "equity": 1000000,
+    "cash": 1000000,
+    "symbol": "AAPL",
+    "position_quantity": 0,
+    "max_position_fraction": 0.2,
+    "risk_budget_fraction": 0.05
+  }'
+```
+
+**Streaming decision** — `POST /decide/stream` with the same JSON body; response is NDJSON (one event per completed graph node).
+
+**Portfolio registry** — in-process only (loads in the API do not appear in a separate CLI process):
+
+| Method | Path | Body |
+| --- | --- | --- |
+| `GET` | `/portfolios` | — |
+| `POST` | `/portfolios/load` | `{"yaml_path": "portfolio/portfolios/conservative.yaml"}` |
+| `POST` | `/portfolios/{id}/simulate` | `{"prices": {"AAPL": 190}, "reset": false}` |
+| `POST` | `/portfolios/{id}/status` | `{"prices": {...}, "reset": false}` |
+| `POST` | `/portfolios/compare` | `{"portfolio_ids": ["a","b"], "metric": "max_drawdown"}` |
+| `GET` | `/portfolios/{id}/memory` | — |
+| `GET` | `/memory/snapshot` | — (process-wide agent memory) |
+
+Load and simulate example:
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/portfolios/load \
+  -H "Content-Type: application/json" \
+  -d '{"yaml_path": "portfolio/portfolios/conservative.yaml"}'
+
+curl -s -X POST http://127.0.0.1:8000/portfolios/conservative_balanced/simulate \
+  -H "Content-Type: application/json" \
+  -d '{"prices": {"AAPL": 190, "MSFT": 410}, "reset": true}'
+```
+
+More detail: [docs/USER_GUIDE.md](docs/USER_GUIDE.md) §4.2 and §6.
+
 ## Run examples
 
 **Single decision (CLI)** (after `pip install -e .`):
@@ -144,17 +206,7 @@ MOCK_LLM=true tadvisor-portfolio load --file portfolio/portfolios/conservative.y
 MOCK_LLM=true tadvisor-portfolio simulate --id conservative_balanced --prices AAPL:190,MSFT:410
 ```
 
-**FastAPI:**
-
-```bash
-MOCK_LLM=true uvicorn api:app --host 0.0.0.0 --port 8000
-# POST /decide — JSON body matching PortfolioRequest
-# POST /decide/stream — same body, NDJSON (one DecideStreamEvent per line)
-# POST /portfolios/load — {"yaml_path": "/abs/path/to/portfolio.yaml"}
-# POST /portfolios/{id}/simulate — {"prices": {"AAPL": 190}, "reset": false}
-# POST /portfolios/{id}/status — {"prices": {...}}
-# POST /portfolios/compare — {"portfolio_ids": ["a","b"], "metric": "max_drawdown"}
-```
+**HTTP API:** see [Run the API](#run-the-api) above.
 
 **Tests:**
 

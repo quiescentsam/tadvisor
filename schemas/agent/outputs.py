@@ -19,6 +19,16 @@ DecideStreamStage = Literal[
 ]
 
 
+def _percent_to_fraction(value: Any, *, max_fraction: float | None = None) -> float:
+    """Normalize LLM outputs that use 0–100 instead of 0–1."""
+    x = float(value)
+    if x > 1.0:
+        x /= 100.0
+    if max_fraction is not None:
+        x = min(x, max_fraction)
+    return max(x, 0.0)
+
+
 class CoordinatorOutput(BaseModel):
     """Coordinator validation and routing plan for the trading graph."""
 
@@ -169,12 +179,7 @@ class RiskAssessmentOutput(BaseModel):
 
     @staticmethod
     def _percent_to_fraction(value: Any, *, max_fraction: float | None = None) -> float:
-        x = float(value)
-        if x > 1.0:
-            x /= 100.0
-        if max_fraction is not None:
-            x = min(x, max_fraction)
-        return max(x, 0.0)
+        return _percent_to_fraction(value, max_fraction=max_fraction)
 
     @field_validator("drawdown_estimate", mode="before")
     @classmethod
@@ -208,6 +213,11 @@ class ValueWithConfidence(BaseModel):
         description="Percent change vs current price (0 for current; e.g. 5.5 = +5.5%).",
     )
     confidence: float = Field(ge=0.0, le=1.0, description="Confidence in this price estimate.")
+
+    @field_validator("confidence", mode="before")
+    @classmethod
+    def _normalize_confidence(cls, value: Any) -> float:
+        return _percent_to_fraction(value, max_fraction=1.0)
 
 
 class StockValueOutlook(BaseModel):
@@ -253,6 +263,11 @@ class FinalTradingDecision(BaseModel):
     price_outlook: StockValueOutlook = Field(
         description="Current and forward expected stock values with confidence per horizon.",
     )
+
+    @field_validator("confidence", mode="before")
+    @classmethod
+    def _normalize_confidence(cls, value: Any) -> float:
+        return _percent_to_fraction(value, max_fraction=1.0)
 
 
 class OrchestratorContext(BaseModel):
